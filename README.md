@@ -3,7 +3,7 @@
 An all-in-one, local-first AI fitness, calisthenics, GPS running, and nutrition web platform built with React, TypeScript, Tailwind CSS, Three.js, MediaPipe, and optional Supabase cross-device cloud sync.
 
 - **Live App:** https://kinora-fitness.vercel.app
-- **Repository:** https://github.com/Gauravchaudhary76/kinora
+- **Repository:** https://github.com/Gauravchaudhary76/KINORA
 
 ## Core Modules & Features
 
