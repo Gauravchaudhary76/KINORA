@@ -98,9 +98,11 @@ export function Sidebar({
       <aside className="hidden lg:flex flex-col w-72 shrink-0 h-screen sticky top-0 p-5 border-r border-[var(--ff-border)] bg-[var(--ff-surface)]/80 backdrop-blur-xl">
         <div className="px-2 py-2 mb-6">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-lime-400 text-black flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0">
-              K
-            </div>
+            <img
+              src="/favicon.png"
+              alt="KINORA"
+              className="w-10 h-10 rounded-xl object-cover border border-white/10 shadow-sm shrink-0"
+            />
             <div className="font-extrabold text-xl tracking-wide leading-none">
               KINORA
             </div>
@@ -232,9 +234,11 @@ export function Sidebar({
       <header className="lg:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-2.5 border-b border-[var(--ff-border)] bg-[var(--ff-bg)]/95 backdrop-blur-lg">
         <div>
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-lime-400 text-black flex items-center justify-center font-extrabold text-xs">
-              K
-            </div>
+            <img
+              src="/favicon.png"
+              alt="KINORA"
+              className="w-8 h-8 rounded-lg object-cover border border-white/10 shrink-0"
+            />
             <span className="font-extrabold text-base tracking-wide leading-none">
               KINORA
             </span>
