@@ -11,6 +11,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNutrition } from '../../context/NutritionContext'
 import type { FoodItem, MealCategory } from '../../types/nutrition'
 import {
+  attachStreamToVideo,
+  formatCameraErrorMessage,
+  openCameraStream,
+} from '../../utils/camera'
+import {
   lookupBarcodeOpenFoodFacts,
   searchOpenFoodFactsByName,
 } from '../../utils/nutritionApi'
@@ -99,26 +104,15 @@ export function BarcodeScannerView({
   const startBarcodeCamera = async () => {
     stopCamera()
     setCameraError(null)
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setCameraError(
-        'Camera is unavailable in this browser. Enter a barcode number or search products manually.'
-      )
-      return
-    }
-
     try {
+      const stream = await openCameraStream()
+      streamRef.current = stream
       setCameraActive(true)
-      // Prefer native BarcodeDetector when supported; fall back cleanly to @zxing/browser
+      if (videoRef.current) {
+        await attachStreamToVideo(videoRef.current, stream)
+      }
+
       if ('BarcodeDetector' in window) {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'environment' },
-          audio: false,
-        })
-        streamRef.current = stream
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream
-          await videoRef.current.play()
-        }
         const DetectorCtor = (
           window as unknown as {
             BarcodeDetector: new (opts: { formats: string[] }) => {
@@ -152,8 +146,8 @@ export function BarcodeScannerView({
         const { BrowserMultiFormatReader } = await import('@zxing/browser')
         const reader = new BrowserMultiFormatReader()
         if (videoRef.current) {
-          const controls = await reader.decodeFromVideoDevice(
-            undefined,
+          const controls = await reader.decodeFromStream(
+            stream,
             videoRef.current,
             (result) => {
               if (result) {
@@ -169,11 +163,11 @@ export function BarcodeScannerView({
       }
     } catch (err) {
       stopCamera()
-      const domErr = err as DOMException
       setCameraError(
-        domErr?.name === 'NotAllowedError'
-          ? 'Camera permission denied. Enter the barcode digits or search packaged foods below.'
-          : 'Could not start barcode scanner. Enter the barcode manually below.'
+        formatCameraErrorMessage(
+          err,
+          'enter the barcode digits or search packaged foods below.'
+        )
       )
     }
   }

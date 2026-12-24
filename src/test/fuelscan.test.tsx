@@ -167,4 +167,57 @@ describe('FuelScan — Scanner, Camera Privacy, Diary & FitForm AI Dashboard Int
     expect(await screen.findByText(/Food Consumed Today/i)).toBeInTheDocument()
     expect(screen.getByText(/155 kcal • 12\.6g P/i)).toBeInTheDocument()
   })
+
+  it('attaches live camera stream to mounted video element and captures a food photo', async () => {
+    const stopTrackMock = vi.fn()
+    const fakeStream = {
+      getTracks: () => [{ stop: stopTrackMock }],
+    } as unknown as MediaStream
+
+    const getUserMediaMock = vi.fn().mockResolvedValue(fakeStream)
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia: getUserMediaMock },
+    })
+
+    const origPlay = HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play = vi.fn().mockResolvedValue(undefined)
+    const origGetCtx = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue({
+      drawImage: vi.fn(),
+    }) as never
+    const origToDataURL = HTMLCanvasElement.prototype.toDataURL
+    HTMLCanvasElement.prototype.toDataURL = vi
+      .fn()
+      .mockReturnValue('data:image/jpeg;base64,KINORA_CAPTURED')
+
+    try {
+      const { container } = render(<App />)
+      fireEvent.click(screen.getAllByRole('button', { name: /FuelScan/i })[0])
+      expect(
+        await screen.findByRole('heading', { name: /AI Food Scanner/i })
+      ).toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: /Open Camera/i }))
+
+      const captureBtn = await screen.findByRole('button', {
+        name: /Capture Photo/i,
+      })
+      const videoEl = container.querySelector('video')
+      expect(videoEl).not.toBeNull()
+      expect(videoEl?.srcObject).toBe(fakeStream)
+
+      fireEvent.click(captureBtn)
+
+      expect(await screen.findByAltText(/Captured meal/i)).toHaveAttribute(
+        'src',
+        'data:image/jpeg;base64,KINORA_CAPTURED'
+      )
+      expect(stopTrackMock).toHaveBeenCalled()
+    } finally {
+      HTMLMediaElement.prototype.play = origPlay
+      HTMLCanvasElement.prototype.getContext = origGetCtx
+      HTMLCanvasElement.prototype.toDataURL = origToDataURL
+    }
+  })
 })

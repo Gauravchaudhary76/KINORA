@@ -18,6 +18,11 @@ import type {
   MealCategory,
   RecognizedFoodCandidate,
 } from '../../types/nutrition'
+import {
+  attachStreamToVideo,
+  formatCameraErrorMessage,
+  openCameraStream,
+} from '../../utils/camera'
 import { recognizeFoodFromImage } from '../../utils/foodRecognition'
 import {
   searchLocalFoodDatabase,
@@ -85,6 +90,12 @@ export function FoodScannerView({ onSavedToDiary }: FoodScannerViewProps) {
   }
 
   useEffect(() => {
+    if (cameraActive && streamRef.current && videoRef.current) {
+      void attachStreamToVideo(videoRef.current, streamRef.current)
+    }
+  }, [cameraActive])
+
+  useEffect(() => {
     return () => {
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((t) => t.stop())
@@ -94,31 +105,20 @@ export function FoodScannerView({ onSavedToDiary }: FoodScannerViewProps) {
 
   const startCamera = async () => {
     setCameraError(null)
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setCameraError(
-        'Camera capture is unavailable in this browser. You can upload a food photo or search foods below.'
-      )
-      return
-    }
-
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment' },
-        audio: false,
-      })
+      const stream = await openCameraStream()
       streamRef.current = stream
       setCameraActive(true)
       if (videoRef.current) {
-        videoRef.current.srcObject = stream
-        await videoRef.current.play()
+        await attachStreamToVideo(videoRef.current, stream)
       }
     } catch (err) {
       stopCamera()
-      const domErr = err as DOMException
       setCameraError(
-        domErr?.name === 'NotAllowedError'
-          ? 'Camera permission was denied. Upload a food photo or search foods manually.'
-          : 'Could not start camera. Upload a food photo or select foods manually.'
+        formatCameraErrorMessage(
+          err,
+          'upload a food photo or search foods manually.'
+        )
       )
     }
   }
@@ -152,9 +152,19 @@ export function FoodScannerView({ onSavedToDiary }: FoodScannerViewProps) {
   const handleCapturePhoto = async () => {
     const video = videoRef.current
     if (!video) return
+
+    const width = video.videoWidth || (streamRef.current ? 640 : 0)
+    const height = video.videoHeight || (streamRef.current ? 480 : 0)
+    if (width === 0 || height === 0) {
+      setCameraError(
+        'Camera stream is still warming up — wait a second and tap Capture Photo again.'
+      )
+      return
+    }
+
     const canvas = document.createElement('canvas')
-    canvas.width = video.videoWidth || 640
-    canvas.height = video.videoHeight || 480
+    canvas.width = width
+    canvas.height = height
     const ctx = canvas.getContext('2d')
     if (!ctx) return
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
@@ -241,30 +251,33 @@ export function FoodScannerView({ onSavedToDiary }: FoodScannerViewProps) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <GlassCard className="space-y-4">
           <div className="relative aspect-video rounded-xl overflow-hidden bg-black/60 border border-[var(--ff-border)] flex items-center justify-center">
-            {cameraActive ? (
-              <video
-                ref={videoRef}
-                playsInline
-                muted
-                className="w-full h-full object-cover"
-              />
-            ) : photoDataUrl ? (
-              <img
-                src={photoDataUrl}
-                alt="Captured meal"
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className="text-center p-6 space-y-2">
-                <Camera className="w-10 h-10 text-lime-400 mx-auto" />
-                <div className="text-sm font-semibold">
-                  Capture or Upload Food Photo
+            <video
+              ref={videoRef}
+              playsInline
+              muted
+              autoPlay
+              className={`w-full h-full object-cover ${
+                cameraActive ? 'block' : 'hidden'
+              }`}
+            />
+            {!cameraActive &&
+              (photoDataUrl ? (
+                <img
+                  src={photoDataUrl}
+                  alt="Captured meal"
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="text-center p-6 space-y-2">
+                  <Camera className="w-10 h-10 text-lime-400 mx-auto" />
+                  <div className="text-sm font-semibold">
+                    Capture or Upload Food Photo
+                  </div>
+                  <p className="text-xs text-[var(--ff-muted)] max-w-xs mx-auto">
+                    Camera permission is requested only when you tap Open Camera.
+                  </p>
                 </div>
-                <p className="text-xs text-[var(--ff-muted)] max-w-xs mx-auto">
-                  Camera permission is requested only when you tap Open Camera.
-                </p>
-              </div>
-            )}
+              ))}
 
             {analyzing && (
               <div className="absolute inset-0 bg-black/75 flex flex-col items-center justify-center gap-2">
