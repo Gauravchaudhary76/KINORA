@@ -38,6 +38,7 @@ interface AppContextValue {
     distanceKm: number
   }) => void
   removeRunWorkout: (runId: string) => void
+  hydrateFromCloud: (nextState: AppState) => void
   resetProgress: () => void
 }
 
@@ -366,6 +367,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           ...prev,
           logs: prev.logs.filter((l) => l.id !== `run-${runId}`),
         }))
+      },
+
+      hydrateFromCloud: (nextState) => {
+        setState(nextState)
       },
 
       resetProgress: () => {

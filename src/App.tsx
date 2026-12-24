@@ -1,11 +1,14 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Suspense, lazy, useState } from 'react'
+import { AuthModal } from './components/auth/AuthModal'
 import { DashboardView } from './components/dashboard/DashboardView'
 import { Sidebar } from './components/layout/Sidebar'
 import { ExerciseLibraryView } from './components/library/ExerciseLibraryView'
 import { WeeklyPlannerView } from './components/planner/WeeklyPlannerView'
 import { ProfileSettingsView } from './components/profile/ProfileSettingsView'
 import { AppProvider, useApp } from './context/AppContext'
+import { AuthProvider } from './context/AuthContext'
+import { NutritionProvider } from './context/NutritionContext'
 import { RunProvider } from './context/RunContext'
 import type { NavSection } from './types/fitness'
 import { computeCurrentStreak } from './utils/stats'
@@ -13,6 +16,11 @@ import { computeCurrentStreak } from './utils/stats'
 const RunModuleView = lazy(() =>
   import('./components/run/RunModuleView').then((m) => ({
     default: m.RunModuleView,
+  }))
+)
+const FuelScanModuleView = lazy(() =>
+  import('./components/nutrition/FuelScanModuleView').then((m) => ({
+    default: m.FuelScanModuleView,
   }))
 )
 
@@ -68,6 +76,8 @@ function AppShell() {
         return <DashboardView onNavigate={handleSelectSection} />
       case 'run':
         return <RunModuleView />
+      case 'fuelscan':
+        return <FuelScanModuleView />
       case 'library':
         return <ExerciseLibraryView />
       case 'planner':
@@ -110,6 +120,7 @@ function AppShell() {
           </AnimatePresence>
         </Suspense>
       </main>
+      <AuthModal />
     </div>
   )
 }
@@ -118,7 +129,11 @@ export function App() {
   return (
     <AppProvider>
       <RunProvider>
-        <AppShell />
+        <NutritionProvider>
+          <AuthProvider>
+            <AppShell />
+          </AuthProvider>
+        </NutritionProvider>
       </RunProvider>
     </AppProvider>
   )

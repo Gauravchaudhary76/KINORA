@@ -21,6 +21,7 @@ import type {
 import { DAYS_OF_WEEK, getWeeklyCompletionPercentage } from '../../utils/planner'
 import { getTodayDayOfWeek } from '../../utils/stats'
 import { GlassCard } from '../common/GlassCard'
+import { SectionHeader } from '../common/SectionHeader'
 
 const LEVELS: DifficultyLevel[] = ['Beginner', 'Intermediate', 'Advanced']
 const GOALS: FitnessGoal[] = [
@@ -81,38 +82,30 @@ export function WeeklyPlannerView() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lime-400/10 border border-lime-400/25 text-lime-400 text-xs font-semibold mb-2">
-            <CalendarDays className="w-3.5 h-3.5" />
-            <span>Personalized Split Generator</span>
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight">
-            Weekly Workout Planner
-          </h1>
-          <p className="text-sm text-[var(--ff-muted)] mt-1">
-            Generate, customize, reschedule, and check off your 7-day home
-            training split.
-          </p>
-        </div>
-
-        <GlassCard className="py-3 px-4 flex items-center gap-4">
-          <div>
-            <div className="text-[11px] uppercase tracking-wider text-[var(--ff-muted)]">
-              Weekly Completion
+      <SectionHeader
+        kicker="Personalized Split Generator"
+        title="Weekly Workout Planner"
+        subtitle="Generate, customize, reschedule, and check off your 7-day home training split."
+        icon={<CalendarDays className="w-3.5 h-3.5" />}
+        action={
+          <GlassCard variant="hero" className="py-3 px-4 flex items-center gap-4">
+            <div>
+              <div className="text-[11px] uppercase tracking-wider text-[var(--ff-muted)]">
+                Weekly Completion
+              </div>
+              <div className="text-xl font-bold kin-num text-[var(--ff-accent)]">
+                {weeklyPct}% ({completedCount}/{activeCount} workouts)
+              </div>
             </div>
-            <div className="text-xl font-bold text-lime-400">
-              {weeklyPct}% ({completedCount}/{activeCount} workouts)
+            <div className="w-24 h-2.5 rounded-full bg-white/10 overflow-hidden">
+              <div
+                className="h-full bg-[var(--ff-accent)] transition-all duration-500"
+                style={{ width: `${weeklyPct}%` }}
+              />
             </div>
-          </div>
-          <div className="w-24 h-2.5 rounded-full bg-white/10 overflow-hidden">
-            <div
-              className="h-full bg-lime-400 transition-all duration-500"
-              style={{ width: `${weeklyPct}%` }}
-            />
-          </div>
-        </GlassCard>
-      </div>
+          </GlassCard>
+        }
+      />
 
       {/* Generator Controls */}
       <GlassCard className="space-y-4">

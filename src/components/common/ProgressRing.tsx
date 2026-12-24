@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 
 interface ProgressRingProps {
   percentage: number
@@ -6,6 +6,7 @@ interface ProgressRingProps {
   strokeWidth?: number
   label?: string
   sublabel?: string
+  accentColor?: string
 }
 
 export function ProgressRing({
@@ -14,7 +15,9 @@ export function ProgressRing({
   strokeWidth = 10,
   label,
   sublabel,
+  accentColor = 'var(--ff-accent)',
 }: ProgressRingProps) {
+  const prefersReduced = useReducedMotion()
   const clamped = Math.max(0, Math.min(100, percentage))
   const radius = (size - strokeWidth) / 2
   const circumference = 2 * Math.PI * radius
@@ -26,6 +29,7 @@ export function ProgressRing({
       style={{ width: size, height: size }}
     >
       <svg width={size} height={size} className="-rotate-90">
+        {/* Subtle outer guide track */}
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -40,24 +44,25 @@ export function ProgressRing({
           cy={size / 2}
           r={radius}
           fill="transparent"
-          stroke="var(--ff-accent)"
+          stroke={accentColor}
           strokeWidth={strokeWidth}
           strokeLinecap="round"
           strokeDasharray={circumference}
-          initial={{ strokeDashoffset: circumference }}
+          initial={
+            prefersReduced
+              ? { strokeDashoffset: dashOffset }
+              : { strokeDashoffset: circumference }
+          }
           animate={{ strokeDashoffset: dashOffset }}
-          transition={{ duration: 0.75, ease: 'easeOut' }}
-          style={{
-            filter: 'drop-shadow(0 0 8px rgba(163, 230, 53, 0.45))',
-          }}
+          transition={{ duration: prefersReduced ? 0 : 0.75, ease: 'easeOut' }}
         />
       </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className="text-2xl font-bold tracking-tight">
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-1">
+        <span className="kin-num text-xl sm:text-2xl font-extrabold tracking-tight leading-none">
           {label ?? `${clamped}%`}
         </span>
         {sublabel && (
-          <span className="text-[11px] uppercase tracking-wider text-[var(--ff-muted)]">
+          <span className="text-[10px] uppercase tracking-[0.14em] text-[var(--ff-muted)] mt-1">
             {sublabel}
           </span>
         )}

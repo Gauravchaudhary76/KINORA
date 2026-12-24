@@ -321,11 +321,11 @@ export function LiveRunTrackerView({
 
       {/* Large Readable Athletic Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <GlassCard glow className="p-4">
+        <GlassCard variant="hero" glow className="p-4">
           <div className="text-[11px] uppercase tracking-wider text-[var(--ff-muted)]">
             Distance
           </div>
-          <div className="text-3xl font-extrabold text-lime-400 mt-1">
+          <div className="text-3xl sm:text-4xl font-extrabold kin-num text-[var(--ff-accent)] mt-1">
             {distanceKm.toFixed(2)}{' '}
             <span className="text-sm font-semibold">km</span>
           </div>
@@ -335,7 +335,7 @@ export function LiveRunTrackerView({
           <div className="text-[11px] uppercase tracking-wider text-[var(--ff-muted)]">
             Duration
           </div>
-          <div className="text-3xl font-extrabold mt-1">
+          <div className="text-3xl sm:text-4xl font-extrabold kin-num mt-1">
             {formatDurationClock(movingSeconds)}
           </div>
         </GlassCard>
@@ -344,7 +344,7 @@ export function LiveRunTrackerView({
           <div className="text-[11px] uppercase tracking-wider text-[var(--ff-muted)]">
             Current / Avg Pace
           </div>
-          <div className="text-2xl font-extrabold mt-1">
+          <div className="text-2xl sm:text-3xl font-extrabold kin-num mt-1">
             {formatPace(currentPace)}{' '}
             <span className="text-sm font-normal text-[var(--ff-muted)]">
               / {formatPace(avgPaceMinPerKm)}
@@ -357,10 +357,10 @@ export function LiveRunTrackerView({
           <div className="text-[11px] uppercase tracking-wider text-[var(--ff-muted)]">
             Speed • Burn • Elev
           </div>
-          <div className="text-lg font-bold mt-1">
+          <div className="text-lg sm:text-xl font-bold kin-num mt-1">
             {currentSpeedKmh.toFixed(1)} km/h
           </div>
-          <div className="text-xs text-[var(--ff-muted)] flex items-center gap-2 mt-0.5">
+          <div className="text-xs text-[var(--ff-muted)] kin-num flex items-center gap-2 mt-0.5">
             <span className="flex items-center gap-1">
               <Zap className="w-3 h-3 text-amber-400" />
               {calories} kcal
@@ -408,9 +408,9 @@ export function LiveRunTrackerView({
             <button
               type="button"
               onClick={handleStartRun}
-              className="px-6 py-3 rounded-xl bg-lime-400 text-black font-bold text-sm hover:bg-lime-300 transition flex items-center gap-2 cursor-pointer shadow-[0_0_24px_rgba(163,230,53,0.35)]"
+              className="px-7 py-3.5 rounded-xl bg-[var(--ff-accent)] text-black font-extrabold text-sm hover:brightness-105 active:scale-[0.98] transition flex items-center gap-2 cursor-pointer accent-glow"
             >
-              <Play className="w-4 h-4" />
+              <Play className="w-4 h-4 fill-current" />
               <span>Start Run</span>
             </button>
           )}

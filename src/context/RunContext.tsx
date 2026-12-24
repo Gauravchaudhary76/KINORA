@@ -80,6 +80,7 @@ interface RunContextValue {
   saveDraftRun: (draft: RunDraftState | null) => void
   updateAthlete: (patch: Partial<RunAthleteProfile>) => void
   updateMapConfig: (cfg: MapTileConfig) => void
+  hydrateFromCloud: (nextData: RunWorkspaceData) => void
   refreshCloudSession: () => Promise<void>
 }
 
@@ -115,8 +116,17 @@ export function RunProvider({ children }: { children: React.ReactNode }) {
       setHydrated(true)
     })
     refreshCloudSession()
+
+    const client = getSupabaseClient()
+    const sub = client?.auth.onAuthStateChange((_event, session) => {
+      if (active) {
+        setCloudUserEmail(session?.user?.email ?? null)
+      }
+    })
+
     return () => {
       active = false
+      sub?.data.subscription.unsubscribe()
     }
   }, [appState.profile.name, refreshCloudSession])
 
@@ -452,6 +462,10 @@ export function RunProvider({ children }: { children: React.ReactNode }) {
 
       updateMapConfig: (cfg) => {
         setData((prev) => ({ ...prev, mapConfig: cfg }))
+      },
+
+      hydrateFromCloud: (nextData) => {
+        setData(nextData)
       },
     }
   }, [

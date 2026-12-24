@@ -1,4 +1,4 @@
-# FitForm AI — Home Workouts, Calisthenics & AI Posture Coach
+# KINORA — Move Better. Live Stronger
 
 A local-first, zero-paid-API home fitness, calisthenics mastery, and real-time AI posture coaching web application built with React, TypeScript, Tailwind CSS, Framer Motion, Three.js / React Three Fiber, and MediaPipe Pose Landmarker.
 

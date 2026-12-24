@@ -17,6 +17,7 @@ import { getCalisthenicsLevelLabel } from '../../utils/achievements'
 import { ExerciseVisual } from '../common/ExerciseVisual'
 import { GlassCard } from '../common/GlassCard'
 import { ProgressRing } from '../common/ProgressRing'
+import { SectionHeader } from '../common/SectionHeader'
 
 const LEVELS: DifficultyLevel[] = ['Beginner', 'Intermediate', 'Advanced']
 
@@ -75,31 +76,24 @@ export function CalisthenicsAcademyView() {
   const selectedCompleted = state.completedAcademyIds.includes(selectedSkill.id)
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-20 lg:pb-4">
       {/* Header & Overall Mastery */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lime-400/10 border border-lime-400/25 text-lime-400 text-xs font-semibold mb-2">
-            <Swords className="w-3.5 h-3.5" />
-            <span>Zero-to-Advanced Progression Tree</span>
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight">
-            Calisthenics Training Academy
-          </h1>
-          <p className="text-sm text-[var(--ff-muted)] mt-1">
-            Hit each skill&apos;s repetition or hold-time target to unlock the
-            next progression tier.
-          </p>
-        </div>
+        <SectionHeader
+          kicker="Zero-to-Advanced Mastery Ladder"
+          title="Calisthenics Training Academy"
+          subtitle="Hit each skill's repetition or hold-time target to unlock the next progression tier."
+          icon={<Swords className="w-3.5 h-3.5" />}
+        />
 
-        <GlassCard glow className="flex items-center gap-4 py-3 px-5">
+        <GlassCard variant="hero" glow className="flex items-center gap-4 py-3.5 px-5 shrink-0">
           <ProgressRing percentage={masteryPct} size={74} strokeWidth={7} />
           <div>
-            <div className="text-[11px] uppercase tracking-wider text-[var(--ff-muted)]">
+            <div className="text-[10px] uppercase tracking-[0.16em] text-[var(--ff-muted)] font-bold">
               Calisthenics Rank
             </div>
-            <div className="text-lg font-bold text-lime-400">{levelTitle}</div>
-            <div className="text-xs text-[var(--ff-muted)]">
+            <div className="text-lg font-extrabold text-lime-400">{levelTitle}</div>
+            <div className="kin-num text-xs text-[var(--ff-muted)]">
               {completedCount} of {totalSkills} skills mastered
             </div>
           </div>

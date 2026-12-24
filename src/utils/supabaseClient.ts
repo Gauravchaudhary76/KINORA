@@ -1,6 +1,9 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import type { AppState } from '../types/fitness'
 import type { RunActivity, RunPrivacy } from '../types/run'
 import { applyPrivacyMask } from './gpsTracking'
+import type { FuelScanWorkspaceData } from './nutritionDb'
+import type { RunWorkspaceData } from './runDb'
 
 const CFG_KEY = 'fitform_run_supabase_cfg_v1'
 
@@ -54,7 +57,14 @@ export function getSupabaseClient(): SupabaseClient | null {
   }
   const sig = `${cfg.url}|${cfg.anonKey}`
   if (!cachedClient || cachedKeySignature !== sig) {
-    cachedClient = createClient(cfg.url, cfg.anonKey)
+    const isTestEnv = import.meta.env.MODE === 'test'
+    cachedClient = createClient(
+      cfg.url,
+      cfg.anonKey,
+      isTestEnv
+        ? { auth: { autoRefreshToken: false, persistSession: false } }
+        : undefined
+    )
     cachedKeySignature = sig
   }
   return cachedClient
@@ -89,6 +99,90 @@ export async function signOutSupabase() {
   const client = getSupabaseClient()
   if (!client) return
   await client.auth.signOut()
+}
+
+export interface KinoraCloudWorkspaceRow {
+  user_id: string
+  email: string | null
+  display_name: string
+  app_state_json: AppState | null
+  run_state_json: RunWorkspaceData | null
+  nutrition_state_json: FuelScanWorkspaceData | null
+  updated_at: string
+}
+
+export async function signUpKinoraAccount(
+  email: string,
+  password: string,
+  displayName: string
+) {
+  const client = getSupabaseClient()
+  if (!client) throw new Error('Cloud sync backend is not configured.')
+  const cleanName = displayName.trim() || 'Athlete'
+  const usernameBase =
+    cleanName
+      .toLowerCase()
+      .replace(/[^a-z0-9_]/g, '')
+      .slice(0, 14) || 'athlete'
+  const res = await client.auth.signUp({
+    email: email.trim(),
+    password,
+    options: {
+      data: { display_name: cleanName },
+    },
+  })
+  if (res.data.user && res.data.session) {
+    await client.from('run_profiles').upsert({
+      id: res.data.user.id,
+      username: `${usernameBase}_${res.data.user.id.slice(0, 4)}`,
+      display_name: cleanName,
+    })
+  }
+  return res
+}
+
+export async function fetchKinoraCloudWorkspace(
+  userId: string
+): Promise<{ row: KinoraCloudWorkspaceRow | null; error?: string }> {
+  const client = getSupabaseClient()
+  if (!client) return { row: null, error: 'Supabase not configured' }
+
+  const { data, error } = await client
+    .from('kinora_user_workspaces')
+    .select(
+      'user_id, email, display_name, app_state_json, run_state_json, nutrition_state_json, updated_at'
+    )
+    .eq('user_id', userId)
+    .maybeSingle()
+
+  if (error) return { row: null, error: error.message }
+  return { row: (data as KinoraCloudWorkspaceRow | null) ?? null }
+}
+
+export async function upsertKinoraCloudWorkspace(payload: {
+  userId: string
+  email: string | null
+  displayName: string
+  appState: AppState
+  runState: RunWorkspaceData
+  nutritionState: FuelScanWorkspaceData
+}): Promise<{ ok: boolean; updatedAt?: string; error?: string }> {
+  const client = getSupabaseClient()
+  if (!client) return { ok: false, error: 'Supabase not configured' }
+
+  const nowIso = new Date().toISOString()
+  const { error } = await client.from('kinora_user_workspaces').upsert({
+    user_id: payload.userId,
+    email: payload.email,
+    display_name: payload.displayName,
+    app_state_json: payload.appState,
+    run_state_json: payload.runState,
+    nutrition_state_json: payload.nutritionState,
+    updated_at: nowIso,
+  })
+
+  if (error) return { ok: false, error: error.message }
+  return { ok: true, updatedAt: nowIso }
 }
 
 export async function publishActivityToSupabase(

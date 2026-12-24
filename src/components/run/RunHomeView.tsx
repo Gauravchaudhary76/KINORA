@@ -125,12 +125,15 @@ export function RunHomeView({ onOpenActivity, onSwitchTab }: RunHomeViewProps) {
   return (
     <div className="space-y-6">
       {/* Top Hero */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <GlassCard variant="hero" className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">
-            FitForm Run Dashboard
+          <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--ff-accent)] mb-1">
+            Performance Telemetry
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            KINORA Run Dashboard
           </h2>
-          <p className="text-xs text-[var(--ff-muted)] mt-0.5">
+          <p className="text-xs text-[var(--ff-muted)] mt-1">
             Track real GPS runs, analyze pace splits, crush goals, and explore
             routes.
           </p>
@@ -138,12 +141,12 @@ export function RunHomeView({ onOpenActivity, onSwitchTab }: RunHomeViewProps) {
         <button
           type="button"
           onClick={() => onSwitchTab('record')}
-          className="px-5 py-2.5 rounded-xl bg-lime-400 text-black font-bold text-sm hover:bg-lime-300 transition flex items-center gap-2 cursor-pointer shadow-[0_0_22px_rgba(163,230,53,0.3)]"
+          className="px-6 py-3 rounded-xl bg-[var(--ff-accent)] text-black font-extrabold text-sm hover:brightness-105 active:scale-[0.98] transition flex items-center gap-2 cursor-pointer accent-glow"
         >
           <Footprints className="w-4 h-4" />
           <span>Start Live Run</span>
         </button>
-      </div>
+      </GlassCard>
 
       {/* KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -151,10 +154,10 @@ export function RunHomeView({ onOpenActivity, onSwitchTab }: RunHomeViewProps) {
           <div className="text-[11px] uppercase tracking-wider text-[var(--ff-muted)]">
             Weekly Volume
           </div>
-          <div className="text-2xl font-extrabold text-lime-400 mt-1">
+          <div className="text-2xl sm:text-3xl font-extrabold kin-num text-[var(--ff-accent)] mt-1">
             {weeklyKm.toFixed(2)} km
           </div>
-          <div className="text-xs text-[var(--ff-muted)] mt-1">
+          <div className="text-xs text-[var(--ff-muted)] kin-num mt-1">
             {totalKm.toFixed(1)} km all-time
           </div>
         </GlassCard>
@@ -163,13 +166,13 @@ export function RunHomeView({ onOpenActivity, onSwitchTab }: RunHomeViewProps) {
           <div className="text-[11px] uppercase tracking-wider text-[var(--ff-muted)]">
             Average Pace
           </div>
-          <div className="text-2xl font-extrabold mt-1">
+          <div className="text-2xl sm:text-3xl font-extrabold kin-num mt-1">
             {formatPace(avgPace)}{' '}
             <span className="text-xs font-normal text-[var(--ff-muted)]">
               /km
             </span>
           </div>
-          <div className="text-xs text-[var(--ff-muted)] mt-1">
+          <div className="text-xs text-[var(--ff-muted)] kin-num mt-1">
             {data.activities.length} recorded runs
           </div>
         </GlassCard>
@@ -178,11 +181,11 @@ export function RunHomeView({ onOpenActivity, onSwitchTab }: RunHomeViewProps) {
           <div className="text-[11px] uppercase tracking-wider text-[var(--ff-muted)]">
             Running Streak
           </div>
-          <div className="text-2xl font-extrabold mt-1 flex items-center gap-2">
-            <Flame className="w-5 h-5 text-lime-400" />
+          <div className="text-2xl sm:text-3xl font-extrabold kin-num mt-1 flex items-center gap-2">
+            <Flame className="w-5 h-5 text-[var(--ff-accent)]" />
             <span>{runningStreak}d</span>
           </div>
-          <div className="text-xs text-[var(--ff-muted)] mt-1">
+          <div className="text-xs text-[var(--ff-muted)] kin-num mt-1">
             Longest: {data.prs.longestDistanceKm.toFixed(1)} km
           </div>
         </GlassCard>
@@ -191,7 +194,7 @@ export function RunHomeView({ onOpenActivity, onSwitchTab }: RunHomeViewProps) {
           <div className="text-[11px] uppercase tracking-wider text-[var(--ff-muted)]">
             Fastest 1 KM / 5 KM
           </div>
-          <div className="text-lg font-extrabold mt-1 text-emerald-400">
+          <div className="text-lg sm:text-xl font-extrabold kin-num mt-1 text-emerald-400">
             {data.prs.fastest1kSec
               ? formatDurationClock(data.prs.fastest1kSec)
               : '--:--'}{' '}
@@ -332,7 +335,7 @@ export function RunHomeView({ onOpenActivity, onSwitchTab }: RunHomeViewProps) {
             <div className="p-6 rounded-xl border border-dashed border-[var(--ff-border)] text-center space-y-2">
               <p className="text-sm font-semibold">No runs recorded yet.</p>
               <p className="text-xs text-[var(--ff-muted)]">
-                FitForm Run never fabricates fake runs or distances. Tap Start
+                KINORA Run never fabricates fake runs or distances. Tap Start
                 Live Run outdoors to record your first real GPS track.
               </p>
             </div>

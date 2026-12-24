@@ -46,17 +46,17 @@ export function RunModuleView() {
     <div className="space-y-6 pb-20 lg:pb-6">
       {/* Desktop / Top Navigation Strip */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--ff-border)] pb-4">
-        <div className="flex items-center gap-2.5">
-          <div className="px-3 py-1 rounded-full bg-lime-400 text-black text-xs font-extrabold tracking-wider uppercase">
-            FitForm Run
+        <div className="flex items-center gap-3">
+          <div className="px-3 py-1 rounded-full bg-[var(--ff-accent)] text-black text-[11px] font-extrabold tracking-[0.14em] uppercase">
+            KINORA Run
           </div>
           <span className="text-xs text-[var(--ff-muted)] hidden sm:inline">
-            Social GPS Running &amp; Route Explorer
+            Telemetry GPS Tracker &amp; Route Explorer
           </span>
         </div>
 
         <nav
-          className="hidden sm:flex items-center gap-1.5 bg-white/5 p-1 rounded-xl border border-[var(--ff-border)]"
+          className="hidden sm:flex items-center gap-1 bg-white/[0.04] p-1 rounded-xl border border-[var(--ff-border)]"
           aria-label="Running navigation"
         >
           {RUN_TABS.map((tab) => {
@@ -69,7 +69,7 @@ export function RunModuleView() {
                 onClick={() => handleTabSwitch(tab.id)}
                 className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer ${
                   active
-                    ? 'bg-lime-400 text-black'
+                    ? 'bg-[var(--ff-accent)] text-black shadow-[0_0_16px_var(--ff-accent-glow)]'
                     : 'text-[var(--ff-muted)] hover:text-[var(--ff-text)]'
                 }`}
               >

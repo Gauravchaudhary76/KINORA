@@ -23,6 +23,7 @@ import {
   type RepPhase,
 } from '../../utils/poseAnalysis'
 import { GlassCard } from '../common/GlassCard'
+import { SectionHeader } from '../common/SectionHeader'
 
 const COACH_EXERCISES: {
   id: CoachExerciseType
@@ -344,24 +345,18 @@ export function AiFormCoachView() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lime-400/10 border border-lime-400/25 text-lime-400 text-xs font-semibold mb-2">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>MediaPipe Pose Landmarker • On-Device</span>
+      <SectionHeader
+        kicker="MediaPipe Pose Landmarker • On-Device"
+        title="AI Form Coach"
+        subtitle="Real-time joint angle analysis, skeleton overlay, automatic rep counting, and instant posture cues."
+        icon={<Sparkles className="w-3.5 h-3.5" />}
+        action={
+          <div className="flex items-center gap-2 text-xs px-3.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-400/25 text-emerald-300">
+            <ShieldCheck className="w-4 h-4 shrink-0" />
+            <span>100% local processing — camera video is never uploaded or stored.</span>
           </div>
-          <h1 className="text-3xl font-bold tracking-tight">AI Form Coach</h1>
-          <p className="text-sm text-[var(--ff-muted)] mt-1">
-            Real-time joint angle analysis, skeleton overlay, automatic rep
-            counting, and instant posture cues.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 text-xs px-3.5 py-2 rounded-xl bg-emerald-400/10 border border-emerald-400/25 text-emerald-300">
-          <ShieldCheck className="w-4 h-4 shrink-0" />
-          <span>100% local processing — camera video is never uploaded or stored.</span>
-        </div>
-      </div>
+        }
+      />
 
       {/* Exercise Selector */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -573,7 +568,7 @@ export function AiFormCoachView() {
                 <div className="text-[11px] text-[var(--ff-muted)] uppercase">
                   {selectedExercise === 'Plank' ? 'Hold Status' : 'Repetitions'}
                 </div>
-                <div className="text-3xl font-extrabold text-lime-400 mt-1">
+                <div className="text-3xl font-extrabold kin-num text-[var(--ff-accent)] mt-1">
                   {selectedExercise === 'Plank'
                     ? analysis.hasIssue
                       ? 'Adjust'
@@ -582,12 +577,12 @@ export function AiFormCoachView() {
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-white/5 border border-[var(--ff-border)]">
+              <div className="p-3.5 rounded-xl bg-white/[0.04] border border-[var(--ff-border)]">
                 <div className="text-[11px] text-[var(--ff-muted)] uppercase flex items-center gap-1">
                   <Timer className="w-3 h-3" />
                   <span>Workout Timer</span>
                 </div>
-                <div className="text-3xl font-extrabold mt-1">
+                <div className="text-3xl font-extrabold kin-num mt-1">
                   {formatTimer(elapsedSec)}
                 </div>
               </div>

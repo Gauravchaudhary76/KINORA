@@ -8,6 +8,7 @@ import {
   Medal,
   Trophy,
 } from 'lucide-react'
+import { Suspense, lazy } from 'react'
 import { CALISTHENICS_SKILLS } from '../../data/calisthenics'
 import { useApp } from '../../context/AppContext'
 import {
@@ -21,6 +22,11 @@ import {
   getWeeklyActivitySeries,
 } from '../../utils/stats'
 import { GlassCard } from '../common/GlassCard'
+import { SectionHeader } from '../common/SectionHeader'
+
+const TrophyScene3D = lazy(() =>
+  import('../common/TrophyScene3D').then((m) => ({ default: m.TrophyScene3D }))
+)
 
 export function AchievementsView() {
   const { state } = useApp()
@@ -44,81 +50,99 @@ export function AchievementsView() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lime-400/10 border border-lime-400/25 text-lime-400 text-xs font-semibold mb-2">
-            <Trophy className="w-3.5 h-3.5" />
-            <span>Gamified Fitness Journey</span>
+      <SectionHeader
+        kicker="Gamified Fitness Journey"
+        title="Achievements & Progress"
+        subtitle="Badges unlock automatically from your real workouts, streaks, AI Form Coach PRs, and Calisthenics Academy mastery."
+        icon={<Trophy className="w-3.5 h-3.5" />}
+        action={
+          <GlassCard variant="hero" glow className="py-3 px-4 flex items-center gap-3">
+            <Medal className="w-6 h-6 text-[var(--ff-accent)]" />
+            <div>
+              <div className="text-[11px] uppercase text-[var(--ff-muted)]">
+                Badges Earned
+              </div>
+              <div className="text-xl font-extrabold kin-num text-[var(--ff-accent)]">
+                {unlockedCount} / {badges.length}
+              </div>
+            </div>
+          </GlassCard>
+        }
+      />
+
+      {/* 3D Trophy Showcase + Progress Metrics Bento */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <GlassCard variant="hero" className="lg:col-span-4 flex flex-col justify-between gap-3">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--ff-accent)]">
+              3D Achievement Crest
+            </span>
+            <span className="text-xs kin-num text-[var(--ff-muted)]">
+              {Math.round((unlockedCount / Math.max(1, badges.length)) * 100)}%
+            </span>
           </div>
-          <h1 className="text-3xl font-bold tracking-tight">
-            Achievements &amp; Progress
-          </h1>
-          <p className="text-sm text-[var(--ff-muted)] mt-1">
-            Badges unlock automatically from your real workouts, streaks, AI
-            Form Coach PRs, and Calisthenics Academy mastery.
-          </p>
+          <Suspense
+            fallback={
+              <div className="w-full h-44 rounded-2xl bg-black/30 animate-pulse" />
+            }
+          >
+            <TrophyScene3D
+              unlockedRatio={unlockedCount / Math.max(1, badges.length)}
+            />
+          </Suspense>
+        </GlassCard>
+
+        <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+          <GlassCard className="p-4">
+            <div className="text-[11px] text-[var(--ff-muted)] uppercase">
+              Daily Completion
+            </div>
+            <div className="text-2xl font-extrabold kin-num text-[var(--ff-accent)] mt-1">
+              {todaySummary.percentage}%
+            </div>
+          </GlassCard>
+          <GlassCard className="p-4">
+            <div className="text-[11px] text-[var(--ff-muted)] uppercase">
+              Weekly Completion
+            </div>
+            <div className="text-2xl font-extrabold kin-num text-emerald-400 mt-1">
+              {weeklyPct}%
+            </div>
+          </GlassCard>
+          <GlassCard className="p-4">
+            <div className="text-[11px] text-[var(--ff-muted)] uppercase">
+              Exercises Done
+            </div>
+            <div className="text-2xl font-extrabold kin-num mt-1">
+              {totalExercises}
+            </div>
+          </GlassCard>
+          <GlassCard className="p-4">
+            <div className="text-[11px] text-[var(--ff-muted)] uppercase">
+              Workout Streak
+            </div>
+            <div className="text-2xl font-extrabold kin-num mt-1 flex items-center gap-1.5">
+              <Flame className="w-5 h-5 text-[var(--ff-accent)]" />
+              <span>{streak}d</span>
+            </div>
+          </GlassCard>
+          <GlassCard className="p-4">
+            <div className="text-[11px] text-[var(--ff-muted)] uppercase">
+              Training Time
+            </div>
+            <div className="text-2xl font-extrabold kin-num mt-1">
+              {totalMinutes}m
+            </div>
+          </GlassCard>
+          <GlassCard className="p-4">
+            <div className="text-[11px] text-[var(--ff-muted)] uppercase">
+              Academy Rank
+            </div>
+            <div className="text-sm font-bold text-[var(--ff-accent)] mt-1.5 leading-snug">
+              {calisthenicsRank}
+            </div>
+          </GlassCard>
         </div>
-
-        <GlassCard glow className="py-3 px-4 flex items-center gap-3">
-          <Medal className="w-6 h-6 text-lime-400" />
-          <div>
-            <div className="text-[11px] uppercase text-[var(--ff-muted)]">
-              Badges Earned
-            </div>
-            <div className="text-xl font-bold text-lime-400">
-              {unlockedCount} / {badges.length}
-            </div>
-          </div>
-        </GlassCard>
-      </div>
-
-      {/* Progress Metrics Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5">
-        <GlassCard className="p-4">
-          <div className="text-[11px] text-[var(--ff-muted)] uppercase">
-            Daily Completion
-          </div>
-          <div className="text-xl font-bold text-lime-400 mt-1">
-            {todaySummary.percentage}%
-          </div>
-        </GlassCard>
-        <GlassCard className="p-4">
-          <div className="text-[11px] text-[var(--ff-muted)] uppercase">
-            Weekly Completion
-          </div>
-          <div className="text-xl font-bold text-emerald-400 mt-1">
-            {weeklyPct}%
-          </div>
-        </GlassCard>
-        <GlassCard className="p-4">
-          <div className="text-[11px] text-[var(--ff-muted)] uppercase">
-            Exercises Done
-          </div>
-          <div className="text-xl font-bold mt-1">{totalExercises}</div>
-        </GlassCard>
-        <GlassCard className="p-4">
-          <div className="text-[11px] text-[var(--ff-muted)] uppercase">
-            Workout Streak
-          </div>
-          <div className="text-xl font-bold mt-1 flex items-center gap-1.5">
-            <Flame className="w-4 h-4 text-lime-400" />
-            <span>{streak}d</span>
-          </div>
-        </GlassCard>
-        <GlassCard className="p-4">
-          <div className="text-[11px] text-[var(--ff-muted)] uppercase">
-            Training Time
-          </div>
-          <div className="text-xl font-bold mt-1">{totalMinutes}m</div>
-        </GlassCard>
-        <GlassCard className="p-4">
-          <div className="text-[11px] text-[var(--ff-muted)] uppercase">
-            Academy Rank
-          </div>
-          <div className="text-sm font-bold text-lime-400 mt-1.5 leading-snug">
-            {calisthenicsRank}
-          </div>
-        </GlassCard>
       </div>
 
       {/* Achievement Badges Grid */}

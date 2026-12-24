@@ -101,7 +101,7 @@ export function RunActivityDetailView({
   const handleCopyShareSummary = () => {
     const text = `${activity.title} — ${activity.distanceKm.toFixed(2)} km in ${formatDurationClock(
       activity.movingSeconds
-    )} (${formatPace(activity.avgPaceMinPerKm)} /km) via FitForm Run`
+    )} (${formatPace(activity.avgPaceMinPerKm)} /km) via KINORA Run`
     navigator.clipboard?.writeText(text).catch(() => {})
     setCopiedNotice(true)
     setTimeout(() => setCopiedNotice(false), 2000)
@@ -231,13 +231,13 @@ export function RunActivityDetailView({
               : 'N/A',
           },
         ].map((stat) => (
-          <GlassCard key={stat.label} className="p-3.5">
+          <GlassCard key={stat.label} variant={stat.accent ? 'hero' : 'compact'} className="p-3.5">
             <div className="text-[10px] uppercase tracking-wider text-[var(--ff-muted)]">
               {stat.label}
             </div>
             <div
-              className={`text-lg font-bold mt-1 ${
-                stat.accent ? 'text-lime-400' : ''
+              className={`text-lg font-extrabold kin-num mt-1 ${
+                stat.accent ? 'text-[var(--ff-accent)]' : ''
               }`}
             >
               {stat.value}
@@ -481,7 +481,7 @@ export function RunActivityDetailView({
           <GlassCard className="w-full max-w-md space-y-4 border-lime-400/40">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-widest text-lime-400">
-                FitForm Run Share Card
+                KINORA Run Share Card
               </span>
               <button
                 type="button"
@@ -496,7 +496,7 @@ export function RunActivityDetailView({
               <div className="flex items-center justify-between">
                 <div className="font-bold text-lg">{activity.title}</div>
                 <span className="text-xs px-2 py-0.5 rounded bg-lime-400 text-black font-extrabold">
-                  FITFORM
+                  KINORA
                 </span>
               </div>
               <div className="grid grid-cols-3 gap-2 text-center">

@@ -64,14 +64,14 @@ export function RunProfileView() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <GlassCard variant="hero" className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-16 h-16 rounded-2xl bg-lime-400 text-black font-extrabold text-2xl flex items-center justify-center shadow-[0_0_24px_rgba(163,230,53,0.4)]">
+          <div className="w-16 h-16 rounded-2xl bg-[var(--ff-accent)] text-black font-extrabold text-2xl flex items-center justify-center accent-glow">
             {data.athlete.displayName.slice(0, 2).toUpperCase()}
           </div>
           <div>
-            <h2 className="text-2xl font-bold">{data.athlete.displayName}</h2>
-            <div className="text-xs text-lime-400 font-semibold">
+            <h2 className="text-2xl font-extrabold">{data.athlete.displayName}</h2>
+            <div className="text-xs text-[var(--ff-accent)] font-semibold kin-num">
               @{data.athlete.username} • {data.athlete.followersIds.length}{' '}
               Followers • {data.athlete.followingIds.length} Following
             </div>
@@ -80,7 +80,7 @@ export function RunProfileView() {
             </p>
           </div>
         </div>
-      </div>
+      </GlassCard>
 
       {/* Career Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">

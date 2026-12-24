@@ -1,5 +1,5 @@
 {
-  "name": "fitform-ai",
+  "name": "kinora",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -14,7 +14,11 @@
     "@react-three/fiber": "^9.8.2",
     "@supabase/supabase-js": "^2.121.0",
     "@tailwindcss/vite": "^4.3.5",
+    "@tensorflow-models/mobilenet": "^2.1.1",
+    "@tensorflow/tfjs": "^4.22.0",
     "@types/three": "^0.188.0",
+    "@zxing/browser": "^0.2.1",
+    "@zxing/library": "^0.23.0",
     "framer-motion": "^15.0.3",
     "lucide-react": "^1.96.0",
     "maplibre-gl": "^6.23.1",

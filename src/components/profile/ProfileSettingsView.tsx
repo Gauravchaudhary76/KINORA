@@ -1,6 +1,22 @@
-import { Check, Moon, Palette, RotateCcw, Save, Sun, User } from 'lucide-react'
-import { useState } from 'react'
+import {
+  Check,
+  Cloud,
+  CloudOff,
+  LogIn,
+  LogOut,
+  Moon,
+  Palette,
+  RefreshCw,
+  RotateCcw,
+  Save,
+  Sun,
+  User,
+  UserPlus,
+} from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useApp } from '../../context/AppContext'
+import { useAuth } from '../../context/AuthContext'
+import { useNutrition } from '../../context/NutritionContext'
 import type {
   BackgroundStyle,
   DayOfWeek,
@@ -11,6 +27,7 @@ import type {
 } from '../../types/fitness'
 import { DAYS_OF_WEEK } from '../../utils/planner'
 import { GlassCard } from '../common/GlassCard'
+import { SectionHeader } from '../common/SectionHeader'
 
 const EQUIPMENT_OPTIONS: EquipmentOption[] = [
   'No Equipment',
@@ -21,15 +38,29 @@ const EQUIPMENT_OPTIONS: EquipmentOption[] = [
 ]
 
 const BACKGROUNDS: { id: BackgroundStyle; label: string; desc: string }[] = [
-  { id: 'mesh-carbon', label: 'Mesh Carbon', desc: 'Charcoal + subtle lime glow' },
-  { id: 'cyber-grid', label: 'Cyber Grid', desc: 'Precision tactical grid lines' },
-  { id: 'aurora-pulse', label: 'Aurora Pulse', desc: 'Lime & cyan gradient aura' },
-  { id: 'obsidian-minimal', label: 'Obsidian Minimal', desc: 'Clean matte dark gradient' },
+  { id: 'mesh-carbon', label: 'Deep Graphite', desc: 'Mesh Carbon • Layered charcoal & lime glow' },
+  { id: 'cyber-grid', label: 'Cyber Grid', desc: 'Minimal textured tactical precision grid' },
+  { id: 'aurora-pulse', label: 'Carbon Gradient', desc: 'Aurora Pulse • Atmospheric dual-tone surface' },
+  { id: 'obsidian-minimal', label: 'Midnight Black', desc: 'Obsidian Minimal • Clean matte dark finish' },
 ]
 
 export function ProfileSettingsView() {
   const { state, updateProfile, resetProgress } = useApp()
+  const { data: nutritionData } = useNutrition()
+  const {
+    user,
+    syncStatus,
+    lastSyncedAt,
+    syncError,
+    openAuthModal,
+    signOut,
+    syncNow,
+  } = useAuth()
   const [form, setForm] = useState(state.profile)
+
+  useEffect(() => {
+    setForm(state.profile)
+  }, [state.profile])
   const [savedNotice, setSavedNotice] = useState<string | null>(null)
   const [confirmReset, setConfirmReset] = useState(false)
 
@@ -77,19 +108,12 @@ export function ProfileSettingsView() {
 
   return (
     <div className="space-y-6 max-w-4xl">
-      <div>
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-lime-400/10 border border-lime-400/25 text-lime-400 text-xs font-semibold mb-2">
-          <User className="w-3.5 h-3.5" />
-          <span>Personalization &amp; Studio Theme</span>
-        </div>
-        <h1 className="text-3xl font-bold tracking-tight">
-          Profile &amp; Settings
-        </h1>
-        <p className="text-sm text-[var(--ff-muted)] mt-1">
-          Your stats and gear tailor daily recommendations, workout splits, and
-          calorie estimates.
-        </p>
-      </div>
+      <SectionHeader
+        kicker="Personalization & Studio Theme"
+        title="Profile & Settings"
+        subtitle="Your stats and gear tailor daily recommendations, workout splits, and calorie estimates."
+        icon={<User className="w-3.5 h-3.5" />}
+      />
 
       {savedNotice && (
         <div className="px-4 py-3 rounded-xl bg-lime-400/15 border border-lime-400/40 text-lime-300 text-sm font-medium flex items-center gap-2">
@@ -97,6 +121,84 @@ export function ProfileSettingsView() {
           <span>{savedNotice}</span>
         </div>
       )}
+
+      {/* Cross-Device Cloud Account Sync */}
+      <GlassCard variant="hero" className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="w-11 h-11 rounded-xl bg-lime-400/15 border border-lime-400/30 flex items-center justify-center shrink-0">
+              {user ? (
+                <Cloud className="w-5 h-5 text-[var(--ff-accent)]" />
+              ) : (
+                <CloudOff className="w-5 h-5 text-amber-400" />
+              )}
+            </div>
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--ff-accent)]">
+                Cross-Device Cloud Account
+              </div>
+              <h2 className="text-lg font-extrabold mt-0.5">
+                {user
+                  ? `Signed in as ${user.email}`
+                  : 'Sign Up or Sign In to Sync PC & Mobile'}
+              </h2>
+              <p className="text-xs text-[var(--ff-muted)] mt-1">
+                {user
+                  ? `Status: ${
+                      syncStatus === 'syncing'
+                        ? 'Syncing across cloud...'
+                        : syncStatus === 'error'
+                          ? syncError || 'Sync error'
+                          : 'Synced — workouts, plans, runs, and FuelScan diary are accessible on PC & mobile.'
+                    }${lastSyncedAt ? ` (Updated ${new Date(lastSyncedAt).toLocaleTimeString()})` : ''}`
+                  : 'Currently saving on this device only. Sign up or sign in to save your workouts, planner, runs, and meals in the cloud and access them on mobile and PC.'}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {user ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => void syncNow()}
+                  className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-[var(--ff-border)] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5 text-[var(--ff-accent)]" />
+                  <span>Sync Now</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void signOut()}
+                  className="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Sign Out</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => openAuthModal('signin')}
+                  className="px-4 py-2 rounded-xl bg-lime-400 text-black text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <LogIn className="w-3.5 h-3.5" />
+                  <span>Sign In</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openAuthModal('signup')}
+                  className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-[var(--ff-border)] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <UserPlus className="w-3.5 h-3.5 text-[var(--ff-accent)]" />
+                  <span>Sign Up</span>
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </GlassCard>
 
       {/* Personal Stats */}
       <GlassCard className="space-y-4">
@@ -309,7 +411,7 @@ export function ProfileSettingsView() {
                   onClick={() => toggleEquipment(item)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
                     active
-                      ? 'bg-lime-400/20 text-lime-300 border border-lime-400/40'
+                      ? 'bg-[var(--ff-accent)] text-black border border-transparent'
                       : 'bg-white/5 border border-[var(--ff-border)] text-[var(--ff-muted)]'
                   }`}
                 >
@@ -333,7 +435,7 @@ export function ProfileSettingsView() {
               type="button"
               onClick={() => handleThemeChange('dark')}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${
-                form.themeMode === 'dark'
+                state.profile.themeMode === 'dark'
                   ? 'bg-lime-400 text-black'
                   : 'bg-white/5 border border-[var(--ff-border)]'
               }`}
@@ -345,7 +447,7 @@ export function ProfileSettingsView() {
               type="button"
               onClick={() => handleThemeChange('light')}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${
-                form.themeMode === 'light'
+                state.profile.themeMode === 'light'
                   ? 'bg-lime-400 text-black'
                   : 'bg-white/5 border border-[var(--ff-border)]'
               }`}
@@ -358,7 +460,7 @@ export function ProfileSettingsView() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {BACKGROUNDS.map((bg) => {
-            const active = form.backgroundStyle === bg.id
+            const active = state.profile.backgroundStyle === bg.id
             return (
               <button
                 key={bg.id}
@@ -377,6 +479,37 @@ export function ProfileSettingsView() {
               </button>
             )
           })}
+        </div>
+      </GlassCard>
+
+      {/* Synced FuelScan Targets Summary */}
+      <GlassCard className="space-y-3">
+        <h2 className="text-lg font-bold">FuelScan Nutrition Targets</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div className="p-3 rounded-xl bg-white/5">
+            <div className="text-[var(--ff-muted)]">Calories Target</div>
+            <div className="text-base font-bold text-lime-400 mt-0.5">
+              {nutritionData.goals.caloriesTarget} kcal
+            </div>
+          </div>
+          <div className="p-3 rounded-xl bg-white/5">
+            <div className="text-[var(--ff-muted)]">Protein Target</div>
+            <div className="text-base font-bold mt-0.5">
+              {nutritionData.goals.proteinTargetG} g
+            </div>
+          </div>
+          <div className="p-3 rounded-xl bg-white/5">
+            <div className="text-[var(--ff-muted)]">Fibre Target</div>
+            <div className="text-base font-bold mt-0.5">
+              {nutritionData.goals.fiberTargetG} g
+            </div>
+          </div>
+          <div className="p-3 rounded-xl bg-white/5">
+            <div className="text-[var(--ff-muted)]">Logged Meals</div>
+            <div className="text-base font-bold mt-0.5">
+              {nutritionData.entries.length}
+            </div>
+          </div>
         </div>
       </GlassCard>
 

@@ -153,12 +153,12 @@ describe('FitForm Run — Live Tracker, Social Privacy, Community & App Integrat
 
     render(<App />)
 
-    // Open FitForm Run from Sidebar (allow time for lazy maplibre-gl + recharts module load)
-    fireEvent.click(screen.getAllByRole('button', { name: /FitForm Run/i })[0])
+    // Open KINORA Run from Sidebar (allow time for lazy maplibre-gl + recharts module load)
+    fireEvent.click(screen.getAllByRole('button', { name: /KINORA Run/i })[0])
     expect(
       await screen.findByRole(
         'heading',
-        { name: /FitForm Run Dashboard/i },
+        { name: /KINORA Run Dashboard/i },
         { timeout: 6000 }
       )
     ).toBeInTheDocument()
@@ -222,10 +222,10 @@ describe('FitForm Run — Live Tracker, Social Privacy, Community & App Integrat
     expect(await screen.findByText(/Strength & Calisthenics/i)).toBeInTheDocument()
     expect(screen.getAllByText(/1\.10 km/i).length).toBeGreaterThanOrEqual(1)
 
-    // Return to FitForm Run -> Delete activity & GPS data -> Dashboard resets to 0.00 km
-    fireEvent.click(screen.getAllByRole('button', { name: /FitForm Run/i })[0])
+    // Return to KINORA Run -> Delete activity & GPS data -> Dashboard resets to 0.00 km
+    fireEvent.click(screen.getAllByRole('button', { name: /KINORA Run/i })[0])
     expect(
-      await screen.findByRole('heading', { name: /FitForm Run Dashboard/i })
+      await screen.findByRole('heading', { name: /KINORA Run Dashboard/i })
     ).toBeInTheDocument()
     const runCard = await screen.findByText(/Easy Run \(1\.10 km\)/i)
     fireEvent.click(runCard)
