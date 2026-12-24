@@ -28,6 +28,16 @@ interface AppContextValue {
   ) => void
   recordCoachSession: (session: Omit<FormCoachSessionLog, 'id' | 'dateKey' | 'completedAt'>) => void
   completeAcademySkill: (skillId: string, unlocksIds: string[]) => void
+  syncRunWorkout: (run: {
+    id: string
+    title: string
+    dateKey: string
+    startedAt: string
+    durationMinutes: number
+    caloriesBurned: number
+    distanceKm: number
+  }) => void
+  removeRunWorkout: (runId: string) => void
   resetProgress: () => void
 }
 
@@ -321,6 +331,41 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             unlockedAcademyIds: unlocked,
           }
         })
+      },
+
+      syncRunWorkout: (run) => {
+        setState((prev) => {
+          const filtered = prev.logs.filter((l) => l.id !== `run-${run.id}`)
+          const runLog: CompletedExerciseLog = {
+            id: `run-${run.id}`,
+            exerciseId: `run-${run.id}`,
+            exerciseName: `Run: ${run.title}`,
+            bodyPart: 'Full Body',
+            completedAt: run.startedAt,
+            dateKey: run.dateKey,
+            durationMinutes: Math.max(1, run.durationMinutes),
+            caloriesBurned: Math.max(0, run.caloriesBurned),
+            repsOrHold: `${run.distanceKm.toFixed(2)} km`,
+            source: 'run',
+          }
+          const nextLogs = [runLog, ...filtered]
+          const streak = computeCurrentStreak(nextLogs)
+          return {
+            ...prev,
+            logs: nextLogs,
+            records: {
+              ...prev.records,
+              longestStreak: Math.max(prev.records.longestStreak, streak),
+            },
+          }
+        })
+      },
+
+      removeRunWorkout: (runId) => {
+        setState((prev) => ({
+          ...prev,
+          logs: prev.logs.filter((l) => l.id !== `run-${runId}`),
+        }))
       },
 
       resetProgress: () => {

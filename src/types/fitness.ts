@@ -1,5 +1,6 @@
 export type NavSection =
   | 'dashboard'
+  | 'run'
   | 'library'
   | 'coach'
   | 'planner'
@@ -135,7 +136,7 @@ export interface CompletedExerciseLog {
   durationMinutes: number
   caloriesBurned: number
   repsOrHold?: string
-  source: 'library' | 'planner' | 'coach' | 'academy'
+  source: 'library' | 'planner' | 'coach' | 'academy' | 'run'
 }
 
 export interface FormCoachSessionLog {

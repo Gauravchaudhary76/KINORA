@@ -6,8 +6,15 @@ import { ExerciseLibraryView } from './components/library/ExerciseLibraryView'
 import { WeeklyPlannerView } from './components/planner/WeeklyPlannerView'
 import { ProfileSettingsView } from './components/profile/ProfileSettingsView'
 import { AppProvider, useApp } from './context/AppContext'
+import { RunProvider } from './context/RunContext'
 import type { NavSection } from './types/fitness'
 import { computeCurrentStreak } from './utils/stats'
+
+const RunModuleView = lazy(() =>
+  import('./components/run/RunModuleView').then((m) => ({
+    default: m.RunModuleView,
+  }))
+)
 
 const AiFormCoachView = lazy(() =>
   import('./components/coach/AiFormCoachView').then((m) => ({
@@ -59,6 +66,8 @@ function AppShell() {
     switch (activeSection) {
       case 'dashboard':
         return <DashboardView onNavigate={handleSelectSection} />
+      case 'run':
+        return <RunModuleView />
       case 'library':
         return <ExerciseLibraryView />
       case 'planner':
@@ -108,7 +117,9 @@ function AppShell() {
 export function App() {
   return (
     <AppProvider>
-      <AppShell />
+      <RunProvider>
+        <AppShell />
+      </RunProvider>
     </AppProvider>
   )
 }

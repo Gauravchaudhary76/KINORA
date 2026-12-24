@@ -7,6 +7,7 @@ import {
   Clock,
   Dumbbell,
   Flame,
+  Footprints,
   Sparkles,
   Target,
   Zap,
@@ -14,6 +15,7 @@ import {
 import { Suspense, lazy, useState } from 'react'
 import { EXERCISES } from '../../data/exercises'
 import { useApp } from '../../context/AppContext'
+import { useRun } from '../../context/RunContext'
 import type { NavSection } from '../../types/fitness'
 import { getWeeklyCompletionPercentage } from '../../utils/planner'
 import {
@@ -40,8 +42,22 @@ interface DashboardViewProps {
 export function DashboardView({ onNavigate }: DashboardViewProps) {
   const { state, toggleWorkoutDayComplete, togglePlannedExerciseComplete } =
     useApp()
+  const { data: runData } = useRun()
   const { profile, weeklyPlan, logs } = state
   const [hoveredBar, setHoveredBar] = useState<string | null>(null)
+
+  const strengthLogs = logs.filter((l) => l.source !== 'run')
+  const strengthMinutes = strengthLogs.reduce(
+    (sum, l) => sum + l.durationMinutes,
+    0
+  )
+  const runDistanceKm = runData.activities.reduce(
+    (sum, a) => sum + a.distanceKm,
+    0
+  )
+  const runMinutes = Math.round(
+    runData.activities.reduce((sum, a) => sum + a.movingSeconds, 0) / 60
+  )
 
   const todayName = getTodayDayOfWeek()
   const todayPlan = weeklyPlan.find((d) => d.day === todayName)
@@ -118,10 +134,18 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
-            onClick={() => onNavigate('library')}
+            onClick={() => onNavigate('run')}
             className="px-4 py-2.5 rounded-xl bg-lime-400 text-black font-semibold text-sm hover:bg-lime-300 transition flex items-center gap-2 cursor-pointer shadow-[0_0_20px_rgba(163,230,53,0.3)]"
           >
-            <Dumbbell className="w-4 h-4" />
+            <Footprints className="w-4 h-4" />
+            <span>FitForm Run</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('library')}
+            className="px-4 py-2.5 rounded-xl border border-[var(--ff-border)] bg-white/5 hover:bg-white/10 text-sm font-medium transition flex items-center gap-2 cursor-pointer"
+          >
+            <Dumbbell className="w-4 h-4 text-lime-400" />
             <span>Explore Exercises</span>
           </button>
           <button
@@ -420,6 +444,20 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
             >
               <FitnessScene3D progressPct={weeklyPct} />
             </Suspense>
+            <div className="p-3.5 rounded-xl bg-white/5 border border-[var(--ff-border)] grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <div className="text-[var(--ff-muted)]">Strength &amp; Calisthenics</div>
+                <div className="font-bold text-sm mt-0.5">
+                  {strengthLogs.length} sets • {strengthMinutes} min
+                </div>
+              </div>
+              <div>
+                <div className="text-[var(--ff-muted)]">FitForm Run</div>
+                <div className="font-bold text-sm text-lime-400 mt-0.5">
+                  {runDistanceKm.toFixed(2)} km • {runMinutes} min
+                </div>
+              </div>
+            </div>
             <div className="p-3.5 rounded-xl bg-white/5 border border-[var(--ff-border)] flex items-center justify-between">
               <div>
                 <div className="text-xs text-[var(--ff-muted)]">

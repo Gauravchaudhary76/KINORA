@@ -4,6 +4,7 @@ import {
   Camera,
   Dumbbell,
   Flame,
+  Footprints,
   LayoutDashboard,
   Menu,
   Moon,
@@ -31,6 +32,7 @@ const NAV_ITEMS: {
   badge?: string
 }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { id: 'run', label: 'FitForm Run', icon: Footprints },
   { id: 'library', label: 'Exercise Library', icon: Dumbbell },
   { id: 'coach', label: 'AI Form Coach', icon: Camera },
   { id: 'planner', label: 'Weekly Planner', icon: CalendarDays },
