@@ -1,7 +1,8 @@
 import type { AppState, UserProfile } from '../types/fitness'
 import { generateWeeklyPlan } from './planner'
 
-export const STORAGE_KEY = 'formforge_state_v1'
+export const STORAGE_KEY = 'fitform_ai_state_v1'
+const LEGACY_STORAGE_KEY = 'formforge_state_v1'
 export const CURRENT_STATE_VERSION = 1
 
 export const DEFAULT_PROFILE: UserProfile = {
@@ -55,7 +56,9 @@ export function createDefaultState(): AppState {
 export function loadAppState(): AppState {
   const fallback = createDefaultState()
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
+    const raw =
+      window.localStorage.getItem(STORAGE_KEY) ??
+      window.localStorage.getItem(LEGACY_STORAGE_KEY)
     if (!raw) return fallback
     const parsed = JSON.parse(raw) as Partial<AppState>
     if (!parsed || typeof parsed !== 'object') return fallback

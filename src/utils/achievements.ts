@@ -58,7 +58,7 @@ export function computeAchievements(state: AppState): AchievementBadge[] {
     {
       id: 'first-workout',
       title: 'First Workout',
-      description: 'Complete and log your very first FormForge exercise.',
+      description: 'Complete and log your very first FitForm AI exercise.',
       category: 'Milestone',
       unlocked: totalLogs >= 1,
       progress: Math.min(1, totalLogs),

@@ -64,10 +64,10 @@ export function Sidebar({
           </div>
           <div>
             <div className="font-bold text-lg tracking-tight leading-none">
-              FormForge
+              FitForm AI
             </div>
             <div className="text-[11px] text-lime-400 font-medium tracking-wider uppercase mt-1">
-              AI Fitness Studio
+              Home Fitness &amp; Form
             </div>
           </div>
         </div>
@@ -136,7 +136,7 @@ export function Sidebar({
           <div className="w-8 h-8 rounded-lg bg-lime-400 text-black flex items-center justify-center font-extrabold text-sm">
             FF
           </div>
-          <span className="font-bold text-base">FormForge</span>
+          <span className="font-bold text-base">FitForm AI</span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -160,7 +160,7 @@ export function Sidebar({
         <div className="lg:hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm">
           <div className="w-72 h-full bg-[var(--ff-surface-solid)] border-r border-[var(--ff-border)] p-4 flex flex-col">
             <div className="flex items-center justify-between mb-6">
-              <span className="font-bold text-lg">FormForge</span>
+              <span className="font-bold text-lg">FitForm AI</span>
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
